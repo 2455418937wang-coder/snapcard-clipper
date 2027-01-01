@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SnapCard Clipper</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="4" width="18" height="16" rx="4" stroke="currentColor" stroke-width="2.2" />
+              <path d="M8 9.5h8M8 13.5h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">SnapCard</span>
+            <span class="page-chip" id="pageChip">准备就绪</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="pill-pro" id="licenseBadgeBtn">升级 Pro</button>
+          <button type="button" class="icon-btn" id="openStudioBtn" title="在完整工作台展开">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="card" role="tab" aria-selected="true">金句卡片</button>
+        <button type="button" class="tab" data-tab="markdown" role="tab" aria-selected="false">Markdown</button>
+        <button type="button" class="tab" data-tab="history" role="tab" aria-selected="false">历史</button>
+      </nav>
+
+      <main class="main">
+        <!-- Tab 1: Quote Card -->
+        <section class="panel active" id="panel-card">
+          <div class="preview-shell">
+            <canvas id="cardCanvas" width="1080" height="1440"></canvas>
+            <div class="pro-preview-banner hidden" id="proPreviewBanner">
+              <span id="proPreviewLabel">高定主题预览</span>
+              <button type="button" class="banner-cta" id="proPreviewUnlockBtn">解锁 Pro</button>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="segmented" id="ratioGroup" aria-label="卡片比例"></div>
+            <div class="segmented small" id="fontGroup" aria-label="字体"></div>
+          </div>
+
+          <div class="theme-strip" id="themeStrip" aria-label="卡片主题"></div>
+
+          <div class="inline-options">
+            <label class="range-label">
+              <span>字号</span>
+              <input type="range" id="fontSizeInput" min="26" max="54" step="2" value="38" />
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="showMetaToggle" checked />
+              <span>来源</span>
+            </label>
+            <label class="toggle-chip" id="watermarkToggleLabel">
+              <input type="checkbox" id="removeWatermarkToggle" />
+              <span>去角标</span>
+            </label>
+          </div>
+
+          <details class="editor-drawer">
+            <summary>编辑金句文案与来源</summary>
+            <div class="editor-fields">
+              <textarea id="quoteInput" rows="3" placeholder="输入或粘贴金句内容，支持 **加粗高亮**"></textarea>
+              <div class="two-col">
+                <input type="text" id="titleInput" placeholder="文章标题" />
+                <input type="text" id="authorInput" placeholder="作者 / 出处" />
+              </div>
+            </div>
+          </details>
+
+          <div class="action-bar">
+            <button type="button" class="btn secondary" id="copyImageBtn">复制图片</button>
+            <button type="button" class="btn primary" id="downloadPngBtn">下载 PNG</button>
+            <button type="button" class="btn subtle" id="batchExportBtn" title="长文智能拆分并打包导出 ZIP（Pro）">批量</button>
+          </div>
+        </section>
+
+        <!-- Tab 2: Markdown Clipper -->
+        <section class="panel" id="panel-markdown">
+          <div class="md-toolbar">
+            <div class="segmented" id="clipModeGroup">
+              <button type="button" class="seg-btn active" data-mode="selection">划词摘录</button>
+              <button type="button" class="seg-btn" data-mode="article">整页正文</button>
+            </div>
+            <div class="segmented" id="mdFormatGroup">
+              <button type="button" class="seg-btn active" data-format="standard">标准</button>
+              <button type="button" class="seg-btn" data-format="obsidian">Obsidian</button>
+              <button type="button" class="seg-btn" data-format="notion">Notion</button>
+            </div>
+          </div>
+
+          <div class="md-stats" id="mdStats">0 字 · 约 1 分钟阅读</div>
+          <textarea class="md-preview" id="mdOutput" spellcheck="false" placeholder="正在提取当前页面内容…"></textarea>
+
+          <div class="action-bar">
+            <button type="button" class="btn secondary" id="sendToCardBtn">转为卡片</button>
+            <button type="button" class="btn secondary" id="downloadMdBtn">下载 .md</button>
+            <button type="button" class="btn primary" id="copyMdBtn">复制 Markdown</button>
+          </div>
+        </section>
+
+        <!-- Tab 3: Local History -->
+        <section class="panel" id="panel-history">
+          <div class="history-head">
+            <span class="muted-text">纯本地保存最近 20 条剪藏</span>
+            <button type="button" class="link-btn" id="clearHistoryBtn">清空</button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </section>
+      </main>
+
+      <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+      <!-- Upgrade / Offline License Modal -->
+      <div class="modal-backdrop hidden" id="upgradeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal">
+          <button type="button" class="modal-close" id="closeModalBtn" aria-label="关闭">×</button>
+          <div class="modal-badge">SnapCard Pro · 永久买断</div>
+          <h2 id="modalTitle">解锁高定视觉主题与批量导出</h2>
+          <p class="modal-sub">一次买断 · 离线签名校验 · 零订阅零后端</p>
+
+          <ul class="perks">
+            <li><strong>6 款高定卡片主题</strong>：日落极光、青瓷水墨、赛博霓虹、复古牛皮、海盐玻璃、黑金杂志</li>
+            <li><strong>长文批量拆分导出 ZIP</strong>：自动分页生成编号系列图，适配小红书/公众号</li>
+            <li><strong>9:16 竖屏比例 & 去角标</strong>：输出纯净无水印高清海报</li>
+          </ul>
+
+          <div class="store-btns" id="purchaseSection">
+            <a class="store-btn afdian" id="afdianLink" target="_blank" rel="noopener noreferrer">前往爱发电获取激活码</a>
+            <a class="store-btn xianyu" id="xianyuLink" target="_blank" rel="noopener noreferrer">前往闲鱼获取激活码</a>
+          </div>
+
+          <div class="license-box" id="licenseActivateBox">
+            <label for="licenseInput">已有激活码？粘贴后立即离线激活：</label>
+            <textarea id="licenseInput" rows="2" placeholder="SNAP1.eyJ2IjoxLCJwIjoicHJvIi..."></textarea>
+            <div class="license-feedback hidden" id="licenseFeedback"></div>
+            <button type="button" class="btn primary full" id="activateBtn">验证并激活 Pro</button>
+          </div>
+
+          <div class="license-active hidden" id="licenseActiveBox">
+            <div class="active-card">
+              <strong>Pro 永久授权已激活</strong>
+              <span id="activeLicenseId">编号：—</span>
+            </div>
+            <button type="button" class="btn secondary full" id="deactivateBtn">移除当前激活码</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

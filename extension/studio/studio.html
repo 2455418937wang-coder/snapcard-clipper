@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SnapCard Studio — 金句卡片工作台</title>
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <!-- Top Header -->
+      <header class="header">
+        <div class="brand">
+          <div class="logo-box" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="4" width="18" height="16" rx="4" stroke="currentColor" stroke-width="2.2" />
+              <path d="M8 9.5h8M8 13.5h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <h1>SnapCard Studio</h1>
+            <p class="subtitle">纯本地零后端 · 高清金句卡片 &amp; 批量长图工作台</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="pill-btn" id="openLicenseBtn">升级 Pro 永久买断</button>
+          <a class="ghost-link" id="privacyLink" target="_blank" rel="noopener noreferrer">隐私说明</a>
+        </div>
+      </header>
+
+      <!-- Main Split Workspace -->
+      <div class="workspace">
+        <!-- Left Stage -->
+        <section class="stage">
+          <div class="stage-canvas-wrap">
+            <canvas id="studioCanvas" width="1080" height="1440"></canvas>
+            <div class="preview-lock-pill hidden" id="studioLockPill">
+              <span id="studioLockText">高定主题预览中</span>
+              <button type="button" id="studioLockUnlockBtn">激活 Pro 解锁</button>
+            </div>
+          </div>
+
+          <!-- Slide Deck Strip -->
+          <div class="deck-bar">
+            <div class="deck-info">
+              <strong id="slideIndicator">卡片 1 / 1</strong>
+              <span class="muted" id="batchHint">粘贴长文后点击「智能拆分」即可批量生成系列图</span>
+            </div>
+            <div class="deck-nav">
+              <button type="button" class="icon-nav" id="prevSlideBtn" title="上一张">←</button>
+              <button type="button" class="icon-nav" id="nextSlideBtn" title="下一张">→</button>
+              <button type="button" class="mini-action" id="addSlideBtn">+ 新增</button>
+              <button type="button" class="mini-action danger" id="removeSlideBtn">删除</button>
+            </div>
+          </div>
+          <div class="slide-strip" id="slideStrip"></div>
+        </section>
+
+        <!-- Right Inspector -->
+        <aside class="inspector">
+          <div class="inspector-section">
+            <div class="section-head">
+              <h2>当前卡片文案</h2>
+              <button type="button" class="accent-btn" id="splitDeckBtn">智能拆分长文 (Pro)</button>
+            </div>
+            <textarea id="slideTextInput" rows="5" placeholder="输入或粘贴金句 / 长文，支持 **加粗高亮**。"></textarea>
+            <div class="grid-2">
+              <label class="field">
+                <span>标题</span>
+                <input type="text" id="metaTitleInput" placeholder="文章标题" />
+              </label>
+              <label class="field">
+                <span>作者</span>
+                <input type="text" id="metaAuthorInput" placeholder="作者 / 账号" />
+              </label>
+            </div>
+            <div class="grid-2">
+              <label class="field">
+                <span>来源域名</span>
+                <input type="text" id="metaDomainInput" placeholder="example.com" />
+              </label>
+              <label class="field">
+                <span>日期</span>
+                <input type="text" id="metaDateInput" placeholder="2027-01-01" />
+              </label>
+            </div>
+            <label class="field">
+              <span>拆分单卡字数上限</span>
+              <input type="range" id="chunkSizeInput" min="100" max="420" step="20" value="220" />
+              <span class="range-val" id="chunkSizeLabel">约 220 字 / 张</span>
+            </label>
+          </div>
+
+          <div class="inspector-section">
+            <h2>主题与版式</h2>
+            <div class="theme-grid" id="studioThemeGrid"></div>
+
+            <div class="grid-2 spacer">
+              <label class="field">
+                <span>比例尺寸</span>
+                <select id="studioRatioSelect"></select>
+              </label>
+              <label class="field">
+                <span>字体风格</span>
+                <select id="studioFontSelect"></select>
+              </label>
+            </div>
+
+            <div class="grid-2 spacer">
+              <label class="field">
+                <span>基础字号</span>
+                <input type="range" id="studioFontSize" min="26" max="58" step="2" value="40" />
+              </label>
+              <label class="field">
+                <span>自定义强调色</span>
+                <div class="color-row">
+                  <input type="color" id="accentColorInput" value="#c45b37" />
+                  <button type="button" class="mini-action" id="resetAccentBtn">恢复默认</button>
+                </div>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <label class="check-label"><input type="checkbox" id="studioShowMeta" checked /> 显示来源与作者</label>
+              <label class="check-label"><input type="checkbox" id="studioRemoveWatermark" /> 移除角标水印 (Pro)</label>
+            </div>
+          </div>
+
+          <div class="inspector-section export-box">
+            <div class="export-grid">
+              <button type="button" class="btn secondary" id="studioCopyPngBtn">复制当前 PNG</button>
+              <button type="button" class="btn primary" id="studioDownloadPngBtn">下载当前 PNG</button>
+            </div>
+            <button type="button" class="btn pro-cta full" id="studioExportZipBtn">打包导出全部卡片 (.zip · Pro)</button>
+            <button type="button" class="btn ghost full" id="studioCopyMdBtn">复制当前文稿为 Obsidian Markdown</button>
+          </div>
+        </aside>
+      </div>
+
+      <div class="toast hidden" id="studioToast"></div>
+
+      <!-- License Modal -->
+      <div class="modal-backdrop hidden" id="studioLicenseModal" role="dialog" aria-modal="true">
+        <div class="modal">
+          <button type="button" class="modal-close" id="closeStudioModal">×</button>
+          <div class="modal-badge">SnapCard Pro · 永久买断</div>
+          <h2>解锁全部 6 款高定主题与批量导出 ZIP</h2>
+          <p class="modal-sub">一次买断 · 纯本地 ECDSA P-256 离线签名验证 · 无需联网登录</p>
+
+          <ul class="perks">
+            <li>解锁 6 款高定主题（日落极光 / 青瓷水墨 / 赛博霓虹 / 复古牛皮 / 海盐玻璃 / 黑金杂志）</li>
+            <li>长文智能拆分多张系列卡片，一键打包下载单个 <code>.zip</code></li>
+            <li>解锁 9:16 竖屏海报比例 &amp; 完全移除角标水印</li>
+          </ul>
+
+          <div class="store-btns">
+            <a class="store-btn afdian" id="studioAfdianLink" target="_blank" rel="noopener noreferrer">爱发电购买激活码</a>
+            <a class="store-btn xianyu" id="studioXianyuLink" target="_blank" rel="noopener noreferrer">闲鱼购买激活码</a>
+          </div>
+
+          <div id="studioLicenseForm">
+            <label class="field">
+              <span>粘贴 SNAP1. 开头的激活码：</span>
+              <textarea id="studioLicenseInput" rows="2" placeholder="SNAP1.eyJ2IjoxLCJwIjoicHJvIi..."></textarea>
+            </label>
+            <div class="feedback hidden" id="studioLicenseFeedback"></div>
+            <button type="button" class="btn primary full" id="studioActivateBtn">验证并激活 Pro</button>
+          </div>
+
+          <div class="hidden" id="studioLicenseActive">
+            <div class="active-banner">
+              <strong>Pro 永久授权已生效</strong>
+              <span id="studioActiveId">—</span>
+            </div>
+            <button type="button" class="btn secondary full" id="studioDeactivateBtn">移除当前激活码</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="studio.js"></script>
+  </body>
+</html>

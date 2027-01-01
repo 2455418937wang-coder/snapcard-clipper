@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+
+# Private signing keys & minted license batches — NEVER COMMIT
+scripts/keys/
+*.jwk
+*.pem
+*license-batch*.txt
+*license-batch*.csv
+*license-batch*.json
+
+# Temporary rendering artifacts
+.tmp-assets/
+*.log
+.DS_Store
+Thumbs.db

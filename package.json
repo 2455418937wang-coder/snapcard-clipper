@@ -1,0 +1,20 @@
+{
+  "name": "snapcard-clipper",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Manifest V3 browser extension: turn web highlights and articles into crisp quote cards (PNG) and clean Markdown for Obsidian & Notion.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "keygen:init": "node scripts/keygen.mjs init",
+    "keygen:mint": "node scripts/keygen.mjs mint",
+    "test": "node --test tests/*.test.mjs",
+    "assets": "node scripts/generate-assets.mjs",
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify-zip.mjs",
+    "release:check": "npm test && npm run build && npm run verify"
+  }
+}

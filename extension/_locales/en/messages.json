@@ -1,0 +1,20 @@
+{
+  "extName": {
+    "message": "SnapCard Clipper — Quote Cards & Markdown"
+  },
+  "extDesc": {
+    "message": "Turn web highlights & articles into crisp quote card PNGs and clean Markdown for Obsidian & Notion. 100% local, zero backend."
+  },
+  "cmdOpenPopup": {
+    "message": "Open SnapCard Clipper popup"
+  },
+  "cmdQuickCard": {
+    "message": "Open highlighted text in Card Studio"
+  },
+  "ctxSelectionCard": {
+    "message": "Create quote card with SnapCard"
+  },
+  "ctxPageMarkdown": {
+    "message": "Clip page to Markdown with SnapCard"
+  }
+}

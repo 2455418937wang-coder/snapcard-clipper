@@ -1,0 +1,20 @@
+{
+  "extName": {
+    "message": "SnapCard Clipper — 金句卡片 & Markdown 剪藏"
+  },
+  "extDesc": {
+    "message": "网页划词/整页一键转高清知识金句图（小红书/X）与干净 Markdown（Obsidian/Notion）。纯本地零后端运行。"
+  },
+  "cmdOpenPopup": {
+    "message": "打开 SnapCard 剪藏面板"
+  },
+  "cmdQuickCard": {
+    "message": "将当前划词在工作台生成金句卡片"
+  },
+  "ctxSelectionCard": {
+    "message": "用 SnapCard 生成金句卡片"
+  },
+  "ctxPageMarkdown": {
+    "message": "用 SnapCard 提取整页 Markdown"
+  }
+}
